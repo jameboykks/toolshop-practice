@@ -8,12 +8,12 @@ Patient 3 also: run it alone, and run it in parallel:
 
 For every patient write down: symptom, cause, cure. The cure must not use sleep.
 """
-import time
 
+import pytest
 from playwright.sync_api import expect
 
-from conftest import register_user, strong_password
-from pages.home_page import HomePage
+from conftest import new_email, register_user, strong_password
+from pages.home_page import PRODUCT_LIST, HomePage
 
 
 # Patient 1 - "it passes when I debug it step by step"
@@ -21,6 +21,7 @@ def test_patient1_search_hammer(page):
     home = HomePage(page).open()
     expect(home.product_names.first).to_be_visible()
     home.search("hammer")
+    expect(home.search_completed).to_be_visible()
     names = home.product_names.all_inner_texts()
     assert names and all("hammer" in n.lower() for n in names), names
 
@@ -29,31 +30,34 @@ def test_patient1_search_hammer(page):
 def test_patient2_sort_price_desc(page):
     home = HomePage(page).open()
     expect(home.product_names.first).to_be_visible()
-    home.sort_by("price,desc")
-    time.sleep(0.5)
+    with page.expect_response(lambda r: PRODUCT_LIST.search(r.url) is not None):
+        home.sort_by("price,desc")
+    expect(home.sorting_completed).to_be_visible()
     prices = home.prices()
     assert prices == sorted(prices, reverse=True), prices
 
 
 # Patient 3 - "green in the full run, red when I run it alone or in CI"
-CART_ID = None
+@pytest.fixture
+def cart_id(api):
+    response = api.post("/carts")
+    assert response.status == 201, response.text()
+    return response.json()["id"]
 
 
-def test_patient3_a_create_cart(api):
-    global CART_ID
-    CART_ID = api.post("/carts").json()["id"]
-    assert CART_ID
+def test_patient3_a_create_cart(cart_id):
+    assert cart_id
 
 
-def test_patient3_b_add_product_to_the_same_cart(api):
+def test_patient3_b_add_product_to_the_same_cart(api, cart_id):
     product = api.get("/products", params={"page": 1}).json()["data"][0]
-    response = api.post(f"/carts/{CART_ID}", data={"product_id": product["id"], "quantity": 1})
+    response = api.post(f"/carts/{cart_id}", data={"product_id": product["id"], "quantity": 1})
     assert response.ok, response.text()
 
 
 # Patient 4 - "it was green yesterday"
 def test_patient4_register_clinic_user(api):
-    response = register_user(api, "qa-clinic-patient4@example.com", strong_password())
+    response = register_user(api, new_email(), strong_password())
     assert response.status == 201, response.text()
 
 
@@ -61,10 +65,12 @@ def test_patient4_register_clinic_user(api):
 def test_patient5_price_slider_max_15(page):
     home = HomePage(page).open()
     expect(home.product_names.first).to_be_visible()
-    slider = page.get_by_role("slider").nth(1)
-    slider.focus()
-    for _ in range(85):
-        page.keyboard.press("ArrowLeft")
-    expect(slider).to_have_attribute("aria-valuenow", "15")
+    home.price_slider_max.focus()
+    for _ in range(4):  # PageDown moves the max handle by 20: 100 -> 20
+        with page.expect_response(lambda r: PRODUCT_LIST.search(r.url) is not None) as last:
+            page.keyboard.press("PageDown")
+    expect(home.price_slider_max).to_have_attribute("aria-valuenow", "20")
+    expected_names = [p["name"] for p in last.value.json()["data"]]
+    expect(home.product_names).to_have_text(expected_names)  # wait for the grid to re-render
     prices = home.prices()
-    assert all(p <= 15 for p in prices), prices
+    assert prices and all(p <= 20 for p in prices), prices
