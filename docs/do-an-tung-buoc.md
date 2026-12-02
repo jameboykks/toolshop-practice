@@ -797,7 +797,7 @@ Trên GitHub:
 
 Mỗi nhóm 10 phút trình bày + 10 phút hỏi đáp. Vấn đáp là câu hỏi về thiết kế và khái niệm, không đọc code. Mỗi người:
 
-1. **Câu hỏi đề mục 7**: đọc lại mục "Tự kiểm tra" cuối 4 bài đọc trong `bai-doc/`, các câu đó bám đúng danh sách câu hỏi của đề.
+1. **Câu hỏi đề mục 7**: ôn ngân hàng câu hỏi [docs/cau-hoi-van-dap.md](cau-hoi-van-dap.md) (44 câu, có đáp án), cùng mục "Tự kiểm tra" cuối 4 bài đọc trong `bai-doc/`.
 2. **Một lỗi trong `BUG_REPORT.md`**: tập trả lời "vì sao kiểm kỹ thì bắt được lỗi, kiểm lỏng thì bỏ sót". Ví dụ: chỉ kiểm "có thông báo hiện ra" thì vẫn xanh trên BUGGY, vì thông báo "Oeps, something went wrong." cũng hiện ra; kiểm đúng nội dung "Product added to shopping cart." mới đỏ.
 3. **Các lựa chọn của nhóm**: vì sao chạy `-n 2` và `--reruns 1` trên CI, vì sao `fail-fast: false`, vì sao test ghi dữ liệu dùng tài khoản riêng (README mục cấu hình ở bước 11 đã có sẵn lý do).
 

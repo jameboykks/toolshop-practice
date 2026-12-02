@@ -123,7 +123,7 @@ git commit -m "Take the session 1 reference solution"
 
 Muốn so bài của em với bài giải trước khi lấy: `git diff HEAD lop/bai-giai -- pages`.
 
-Hướng dẫn đồ án: [docs/sprint-1.md](docs/sprint-1.md), [docs/sprint-2.md](docs/sprint-2.md), [docs/sprint-2b.md](docs/sprint-2b.md), [docs/sprint-3.md](docs/sprint-3.md), và bản gộp làm từng bước đến điểm tối đa [docs/do-an-tung-buoc.md](docs/do-an-tung-buoc.md).
+Hướng dẫn đồ án: [docs/sprint-1.md](docs/sprint-1.md), [docs/sprint-2.md](docs/sprint-2.md), [docs/sprint-2b.md](docs/sprint-2b.md), [docs/sprint-3.md](docs/sprint-3.md), và bản gộp làm từng bước đến điểm tối đa [docs/do-an-tung-buoc.md](docs/do-an-tung-buoc.md). Ôn vấn đáp: [docs/cau-hoi-van-dap.md](docs/cau-hoi-van-dap.md) (44 câu, có đáp án).
 
 ## 7. Bài đọc
 

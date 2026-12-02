@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Câu hỏi vấn đáp</title>
+<style>
+:root {
+  --bg: #F7F8FA; --card: #FFFFFF; --ink: #1B2430; --ink-2: #4A5668; --line: #DDE2EA;
+  --accent: #1F4E8C; --accent-soft: #E6EEF8; --ok: #1E7A4E; --ok-soft: #E7F4EC;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161C; --card: #1A2029; --ink: #E7EBF0; --ink-2: #A9B3C1; --line: #2C3542;
+    --accent: #8FB8FF; --accent-soft: #1E2A3B; --ok: #6FD39F; --ok-soft: #17291F;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161C; --card: #1A2029; --ink: #E7EBF0; --ink-2: #A9B3C1; --line: #2C3542;
+  --accent: #8FB8FF; --accent-soft: #1E2A3B; --ok: #6FD39F; --ok-soft: #17291F;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif; }
+main { max-width: 920px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { font-size: 30px; line-height: 1.25; margin: 0 0 8px; }
+h2 { font-size: 22px; margin: 44px 0 6px; padding-top: 8px; border-top: 2px solid var(--line); }
+h3 { font-size: 17px; margin: 28px 0 10px; color: var(--accent); }
+p { margin: 8px 0; }
+.lead { color: var(--ink-2); }
+code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 0.9em; background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; }
+.toolbar { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 12px 0; margin: 16px 0 8px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border-bottom: 1px solid var(--line); }
+button { font: inherit; font-size: 14px; padding: 7px 14px; border-radius: 6px; border: 1px solid var(--accent); background: var(--card); color: var(--accent); cursor: pointer; }
+button:hover { background: var(--accent-soft); }
+button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.toolbar .count { color: var(--ink-2); font-size: 14px; margin-left: auto; }
+nav ol { margin: 8px 0; padding-left: 22px; }
+nav a { color: var(--accent); }
+.q { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin: 10px 0; }
+.q-head { display: flex; gap: 10px; align-items: baseline; }
+.num { flex: none; font-weight: 700; color: var(--accent); min-width: 2.2em; }
+.q-text { font-weight: 600; }
+.tags { margin: 6px 0 0 calc(2.2em + 10px); display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { font-size: 12.5px; padding: 1px 8px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); }
+details { margin: 10px 0 0 calc(2.2em + 10px); }
+summary { cursor: pointer; color: var(--ok); font-weight: 600; font-size: 14.5px; }
+.ans { background: var(--ok-soft); border-left: 4px solid var(--ok); border-radius: 4px; padding: 8px 14px; margin-top: 8px; }
+.ans ul { margin: 4px 0; padding-left: 20px; }
+.ans li { margin: 3px 0; }
+.ans .follow { margin-top: 8px; color: var(--ink-2); }
+.ans .follow strong { color: var(--ink); }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; margin: 10px 0; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: var(--accent-soft); }
+footer { margin-top: 48px; color: var(--ink-2); font-size: 14px; }
+@media (max-width: 600px) {
+  h1 { font-size: 24px; }
+  .tags, details { margin-left: 0; }
+  .toolbar .count { margin-left: 0; width: 100%; }
+}
+@media print {
+  .toolbar { position: static; }
+  .toolbar button { display: none; }
+  .q { break-inside: avoid; }
+  body { background: #fff; }
+}
+</style>
+</head>
+<body>
+<main>
+<h1>Câu hỏi vấn đáp đồ án Automation Testing</h1>
+<p class="lead">Ngân hàng câu hỏi cho buổi vấn đáp: 16 câu trong đề (mục 7) và câu hỏi cuối mỗi buổi học (slide quiz và phần "Tự kiểm tra" của bài đọc), kèm ý trả lời mong đợi. Nhãn ở mỗi câu ghi buổi và mục bài đọc để ôn.</p>
+
+<div class="toolbar">
+  <button type="button" id="open-all">Hiện mọi đáp án</button>
+  <button type="button" id="close-all">Ẩn mọi đáp án</button>
+  <button type="button" id="theme">Đổi nền sáng / tối</button>
+  <span class="count" id="count"></span>
+</div>
+
+<nav>
+  <ol>
+    <li><a href="#de">Phần A. 16 câu vấn đáp trong đề (mục 7)</a></li>
+    <li><a href="#buoi">Phần B. Câu hỏi cuối mỗi buổi</a></li>
+  </ol>
+</nav>
+
+<h2 id="de">Phần A. 16 câu vấn đáp trong đề (mục 7)</h2>
+
+<h3>Playwright và Pytest</h3>
+
+<div class="q">
+  <div class="q-head"><span class="num">A1</span><span class="q-text">Playwright giao tiếp với trình duyệt thế nào, khác gì WebDriver?</span></div>
+  <div class="tags"><span class="tag">Ch.1 - 4</span></div>
+  <details><summary>Ý trả lời mong đợi</summary><div class="ans">
+    <ul>
+      <li>Playwright giữ một kết nối mở tới trình duyệt và gửi lệnh qua giao thức riêng của trình duyệt (với Chromium là Chrome DevTools Protocol). WebDriver gửi từng lệnh HTTP qua một chương trình trung gian (chromedriver, geckodriver).</li>
+      <li>Hệ quả: nhanh hơn; nghe được sự kiện của trang (request mạng, console), nên làm được <code>page.route</code>, <code>expect_response</code>; tự chờ phần tử ngay trong thư viện.</li>
+      <li>Playwright mở nhiều context (phiên độc lập) trong một trình duyệt, rẻ hơn mở nhiều trình duyệt.</li>
+    </ul>
+  </div></details>
+</div>
+
+<div class="q">
+  <div class="q-head"><span class="num">A2</span><span class="q-text">Auto-wait chờ những điều kiện gì trước khi thao tác?</span></div>
+  <div class="tags"><span class="tag">Buổi 4, mục 1.2</span></div>
+  <details><summary>Ý trả lời mong đợi</summary><div class="ans">
+    <ul>
+      <li>Trước khi bấm: phần tử có trong trang, hiển thị, đứng yên (không đang chuyển động), không bị phần tử khác che, được bật (không disabled). Khi gõ còn chờ ô cho phép nhập.</li>
+      <li><code>expect(...)</code> thử lại đến khi đúng hoặc hết thời gian chờ (repo đặt 15 giây).</li>
+      <li>Không chờ: <code>inner_text()</code>, <code>all_inner_texts()</code>, <code>count()</code>, <code>is_visible()</code>.</li>
+    </ul>
+  </div></details>
+</div>
+
+<div class="q">
+  <div class="q-head"><span class="num">A3</span><span class="q-text">Phân biệt browser, context, page; vì sao mỗi test nên có context riêng?</span></div>
+  <div class="tags"><span class="tag">Buổi 2, mục 8.1</span></div>
+  <details><summary>Ý trả lời mong đợi</summary><div class="ans">
+    <ul>
+      <li>Browser: một tiến trình trình duyệt. Context: một phiên độc lập, cookie và localStorage riêng, giống cửa sổ ẩn danh. Page: một tab trong context.</li>
+      <li>Mỗi test một context để không để lại giỏ hàng, phiên đăng nhập cho test khác: test độc lập, chạy riêng hay song song đều được. Tạo context chỉ mất vài mili giây.</li>
+    </ul>
+  </div></details>
+</div>
+
+<div class="q">
+  <div class="q-head"><span class="num">A4</span><span class="q-text">Các scope của fixture; nhóm dùng scope nào, vì sao?</span></div>
+  <div class="tags"><span class="tag">Buổi 2, mục 6.2</span><span class="tag">Đề mục 3.4</span></div>
+  <details><summary>Ý trả lời mong đợi</summary><div class="ans">
+    <ul>
+      <li><code>function</code> (mặc định): tạo lại mỗi test, cho thứ cần cách ly (page, giỏ hàng). <code>module</code>: mỗi file. <code>session</code>: một lần cho cả phiên chạy, cho thứ đắt và chỉ đọc (API context, tài khoản, token, storage state).</li>
+      <li>Repo mẫu: <code>api</code>, <code>test_user</code>, <code>auth_token</code>, <code>auth_state</code> là session; <code>logged_in_page</code>, <code>new_cart</code> là function.</li>
+      <li>Chạy <code>-n 4</code>: fixture session chạy một lần mỗi worker, tức 4 lần.</li>
+    </ul>
+  </div></details>
+</div>
+
+<div class="q">
+  <div class="q-head"><span class="num">A5</span><span class="q-text">assert của Python khác expect() của Playwright ở đâu?</span></div>
+  <div class="tags"><span class="tag">Buổi 4, mục 1.2</span><span class="tag">Buổi 1, B1.2</span></div>
+  <details><summary>Ý trả lời mong đợi</summary><div class="ans">
+    <ul>
+      <li><code>assert</code> kiểm một lần, ngay lúc chạy tới dòng đó. <code>expect</code> thử lại đến khi đúng hoặc hết thời gian chờ.</li>
+      <li>Thông báo lỗi của <code>expect</code> ghi locator, giá trị mong đợi, giá trị thực tế (<code>Actual value</code>).</li>
+      <li>Dùng <code>assert</code> cho giá trị đã có sẵn trong Python (phản hồi API, danh sách đã đọc xong); dùng <code>expect</code> cho thứ trên trang.</li>
+      <li>Ví dụ: <code>assert home.product_names.count() == 0</code> có thể sai vì <code>count()</code> đếm ngay; <code>expect(home.product_names).to_have_count(0)</code> thì chờ.</li>
+    </ul>
+  </div></details>
+</div>
+
+<h3>Thiết kế bộ kiểm thử</h3>
+
+<div class="q">
+  <div class="q-head"><span class="num">A6</span><span class="q-text">Vì sao Page Object không chứa assertion? Thiết kế BasePage của nhóm ra sao?</span></div>
+  <div class="tags"><span class="tag">Buổi 1, mục 3 - 4</span><span class="tag">Đề mục 3.1</span></div>
+  <details><summary>Ý trả lời mong đợi</summary><div class="ans">
+    <ul>
+      <li>Page object mô tả trang (locator, hành động); test quyết định thế nào là đúng. Cùng một trang, test khác nhau mong đợi khác nhau: test thêm vào giỏ mong thông báo thành công, test lỗi mong thông báo lỗi. Assert trong page object thì không viết được test thứ hai.</li>
+      <li>Chờ để đồng bộ (ví dụ <code>HomePage.open()</code> chờ danh sách đầu tiên về) không phải assert: nó không phán đúng sai.</li>
+      <li>BasePage: phần chung mọi trang (header, giỏ hàng, toast), <code>open()</code> ghép <code>ROUTE_PREFIX</code> với <code>path</code>, các hàm đi tới trang khác trả về page object.</li>
+    </ul>
+  </div></details>
+</div>
+
+<div class="q">
+  <div class="q-head"><span class="num">A7</span><span class="q-text">Vì sao ưu tiên data-test hơn CSS class? Nếu website đổi toàn bộ CSS class, nhóm phải sửa bao nhiêu chỗ?</span></div>
+  <div class="tags"><span class="tag">Buổi 1, mục 6 và 8</span></div>
+  <details><summary>Ý trả lời mong đợi</summary><div class="ans">
+    <ul>
+      <li>CSS class phục vụ giao diện, đổi khi đổi kiểu dáng. <code>data-test</code> sinh ra cho kiểm thử, ổn định. Thứ tự ưu tiên của đề: test id, role, label / placeholder, CSS, hạn chế XPath.</li>
+      <li>Đổi toàn bộ CSS class mà giữ data-test: <strong>0 chỗ</strong>.</li>
+      <li>Đổi một data-test (ví dụ <code>product-name</code>): chỉ các dòng trong <code>pages/</code>, ở repo mẫu là 2 dòng, 0 dòng trong test. Chứng minh: <code>grep -rn "product-name" pages/ tests/</code>.</li>
+    </ul>
+  </div></details>
+</div>
+
+<div class="q">
+  <div class="q-head"><span class="num">A8</span><span class="q-text">storage_state tiết kiệm gì và có rủi ro gì? Vì sao test ghi dữ liệu phải dùng tài khoản riêng?</span></div>
+  <div class="tags"><span class="tag">Buổi 2, mục 8.2 và 6.1</span><span class="tag">Đề mục 2, 3.4</span></div>
+  <details><summary>Ý trả lời mong đợi</summary><div class="ans">
+    <ul>
+      <li>Đăng nhập qua giao diện một lần mỗi phiên, lưu cookie và localStorage ra file; mỗi test mở context mới từ file đó: tiết kiệm một lần đăng nhập cho mỗi test.</li>
+      <li>Rủi ro: token hết hạn giữa phiên; file chứa token không được commit.</li>
+      <li>Tài khoản mẫu cả lớp dùng chung: test ghi dữ liệu (giỏ hàng, hồ sơ) trên đó làm kết quả phụ thuộc người khác, chập chờn. Đăng nhập sai nhiều lần làm khoá tài khoản cho cả lớp (PROD khoá sau 3 lần sai).</li>
+    </ul>
+  </div></details>
+</div>
+
+<div class="q">
+  <div class="q-head"><span class="num">A9</span><span class="q-text">BDD mang lại lợi ích gì và phải đánh đổi gì?</span></div>
+  <div class="tags"><span class="tag">Buổi 3, mục 1 và 3.4</span><span class="tag">Đề mục 3.7</span></div>
+  <details><summary>Ý trả lời mong đợi</summary><div class="ans">
+    <ul>
+      <li>Được: Product Owner, Dev, Tester hiểu giống nhau (Three Amigos); kịch bản là tài liệu luôn đúng vì nó chạy được; một kịch bản nhiều dòng dữ liệu (<code>Scenario Outline</code> + <code>Examples</code>).</li>
+      <li>Mất: thêm một tầng gián tiếp giữa yêu cầu và code; kho step phình to, khó tìm, dễ trùng; dễ thành "Gherkin hoá từng cú click".</li>
+      <li>Vì vậy đề chỉ yêu cầu một luồng nghiệp vụ viết BDD.</li>
+    </ul>
+  </div></details>
+</div>
+
+<div class="q">
+  <div class="q-head"><span class="num">A10</span><span class="q-text">Khi nào nên kiểm thử qua API thay vì giao diện?</span></div>
+  <div class="tags"><span class="tag">Buổi 2, mục 1</span><span class="tag">Đề mục 3.5</span></div>
+  <details><summary>Ý trả lời mong đợi</summary><div class="ans">
+    <ul>
+      <li>Kiểm logic, mã lỗi, phân quyền, cấu trúc dữ liệu: ví dụ 401 khi không có token, 422 khi form đăng ký rỗng, mật khẩu từng bị lộ bị từ chối.</li>
+      <li>Chuẩn bị dữ liệu cho test giao diện: tạo tài khoản, giỏ hàng, lấy token rồi tiêm vào trình duyệt.</li>
+      <li>Giá trị lâu dài là ổn định và cô lập logic, không phải tốc độ: đo trên Toolshop, có ngày test API chậm hơn test giao diện (site công cộng).</li>
+    </ul>
+  </div></details>
+</div>
+
+<div class="q">
+  <div class="q-head"><span class="num">A11</span><span class="q-text">Chọn một lỗi trong BUG_REPORT.md: assertion nào bắt được lỗi đó, vì sao assertion lỏng hơn sẽ bỏ sót?</span></div>
+  <div class="tags"><span class="tag">Buổi 4, mục 4.4 - 4.5</span><span class="tag">Đề mục 3.12 - 3.13</span></div>
+  <details><summary>Ý trả lời mong đợi</summary><div class="ans">
+    <ul>
+      <li>Ví dụ giá dòng trong giỏ trên BUGGY là 0: <code>assert cart.line_totals() == [pytest.approx(unit * 2)]</code> bắt được (pytest in <code>unit 14.15, lines [0.0]</code>). Assertion lỏng <code>assert cart.total_value() &gt; 0</code> vẫn xanh trên BUGGY.</li>
+      <li>Ví dụ thông báo thêm vào giỏ: <code>to_have_text("Product added to shopping cart.")</code> bắt được thông báo lỗi; <code>to_be_visible()</code> thì thông báo nào hiện cũng xanh.</li>
+      <li>Câu hỏi để siết: nếu hệ thống trả sai, test có đỏ không? Kiểm nội dung hay chỉ "hiện ra"? Kiểm từng dòng hay chỉ tổng?</li>
+    </ul>
+  </div></details>
+</div>
+
+<h3>CI/CD và flaky test</h3>
+
+<div class="q">
+  <div class="q-head"><span class="num">A12</span><span class="q-text">Vì sao cần fail-fast: false và tên artifact riêng cho từng trình duyệt?</span></div>
+  <div class="tags"><span class="tag">Buổi 3, mục 4.2</span><span class="tag">Đề mục 3.9 - 3.10</span></div>
+  <details><summary>Ý trả lời mong đợi</summary><div class="ans">
+    <ul>
+      <li><code>fail-fast: false</code>: một trình duyệt đỏ không huỷ các trình duyệt khác đang chạy, giữ đủ kết quả để so (lỗi chỉ ở WebKit hay ở cả ba?).</li>
+      <li>Tên riêng (<code>report-${{ matrix.browser }}</code>): 3 job cùng tên <code>report</code> thì bước upload báo trùng tên, mất báo cáo.</li>
+      <li>Kèm <code>if: always()</code>: bước upload chạy cả khi test đỏ, đúng lúc cần báo cáo nhất.</li>
+    </ul>
+  </div></details>
+</div>
+
+<div class="q">
+  <div class="q-head"><span class="num">A13</span><span class="q-text">Một test chỉ lỗi trên WebKit: chẩn đoán theo trình tự nào?</span></div>
+  <div class="tags"><span class="tag">Buổi 4, mục 2</span><span class="tag">Buổi 3, mục 6</span></div>
+  <details><summary>Ý trả lời mong đợi</summary><div class="ans">
+    <ul>
+      <li>Đọc lỗi ở bước Run tests của job <code>test (webkit)</code>: sai giá trị hay timeout?</li>
+      <li>Tải artifact <code>report-webkit</code>, mở <code>report.html</code>, mở trace của test đỏ.</li>
+      <li>So với cùng test trên Chromium: bước nào khác, thời gian chờ, phần tử, request mạng.</li>
+      <li>Tái hiện ở máy: <code>pytest -k &lt;tên&gt; --browser webkit --headed --slowmo 500</code>.</li>
+      <li>Phân loại: lỗi test (chờ chưa đúng sự kiện), lỗi môi trường, hay lỗi ứng dụng trên WebKit.</li>
+    </ul>
+  </div></details>
+</div>
+
+<div class="q">
+  <div class="q-head"><span class="num">A14</span><span class="q-text">Chạy song song làm tăng flaky test qua những cơ chế nào? Nhóm chọn số tiến trình trong CI ra sao, vì sao?</span></div>
+  <div class="tags"><span class="tag">Buổi 4, mục 1.4</span><span class="tag">Buổi 2, mục 9</span><span class="tag">Đề mục 3.11</span></div>
+  <details><summary>Ý trả lời mong đợi</summary><div class="ans">
+    <ul>
+      <li>Máy bận hơn, mọi thứ chậm hơn, lộ race condition. Ví dụ thật trên Toolshop: danh sách trang chủ về muộn ghi đè kết quả tìm kiếm.</li>
+      <li>Test phụ thuộc thứ tự bị tách sang worker khác (phòng khám, bệnh nhân 3: URL <code>/carts/None</code>).</li>
+      <li>Fixture session chạy mỗi worker một lần: dữ liệu cố định trùng nhau (email đã tồn tại, 409).</li>
+      <li>Nhiều luồng cùng sửa dữ liệu dùng chung.</li>
+      <li>CI dùng <code>-n 2</code>: máy GitHub có 2 nhân, Toolshop trong job cũng cần CPU; nhiều luồng hơn tự tạo test chập chờn.</li>
+    </ul>
+  </div></details>
+</div>
+
+<div class="q">
+  <div class="q-head"><span class="num">A15</span><span class="q-text">Retry có giải quyết được flaky test không, có thể che giấu điều gì?</span></div>
+  <div class="tags"><span class="tag">Buổi 4, mục 1.5</span></div>
+  <details><summary>Ý trả lời mong đợi</summary><div class="ans">
+    <ul>
+      <li>Không. <code>--reruns 1</code> chỉ giúp chịu một lần mạng chập chờn.</li>
+      <li>Che giấu: race condition thật của ứng dụng, test phụ thuộc thứ tự, dữ liệu dùng chung bị sửa.</li>
+      <li>Test lần nào cũng cần chạy lại mới xanh là đang có lỗi, của test hoặc của ứng dụng.</li>
+    </ul>
+  </div></details>
+</div>
+
+<div class="q">
+  <div class="q-head"><span class="num">A16</span><span class="q-text">CI xanh nhưng người dùng vẫn báo lỗi: rà soát từ đâu?</span></div>
+  <div class="tags"><span class="tag">Buổi 4, mục 4.4</span></div>
+  <details><summary>Ý trả lời mong đợi</summary><div class="ans">
+    <ul>
+      <li>Có test nào chạm chức năng đó không? Nếu có, assertion có đủ chặt không (ví dụ 7 test lỏng xanh trên cả BUGGY)?</li>
+      <li>Dữ liệu và môi trường test có giống người dùng không (CI dùng Toolshop tự dựng, dữ liệu mẫu)?</li>
+      <li>Trình duyệt, thiết bị của người dùng có nằm trong ma trận không?</li>
+      <li>Test có bị skip, bị rerun che đi không?</li>
+      <li>Viết test tái hiện lỗi đó trước, thấy đỏ, rồi mới sửa.</li>
+    </ul>
+  </div></details>
+</div>
+
+<h2 id="buoi">Phần B. Câu hỏi cuối mỗi buổi</h2>
+<p class="lead">"Quiz" là 3 câu trên slide cuối mỗi buổi. "Tự kiểm tra" là phần cuối bài đọc. Cột A cho biết câu đó luyện cho câu vấn đáp nào ở Phần A.</p>
+
+<h3>Buổi 1 (04/11): Page Object Model</h3>
+
+<div class="q"><div class="q-head"><span class="num">Q1.1</span><span class="q-text">Vì sao locator đặt trong <code>__init__</code> mà không đặt trong từng hàm?</span></div>
+<div class="tags"><span class="tag">Quiz</span><span class="tag">A6, A7</span></div>
+<details><summary>Đáp án</summary><div class="ans"><p>Khai báo một chỗ, đổi một chỗ. Locator của Playwright "lười": chưa tìm gì cho tới khi gọi <code>click</code>, <code>fill</code>, <code>expect</code>, nên khai báo hết trong <code>__init__</code> không tốn gì và không bị cũ.</p></div></details></div>
+
+<div class="q"><div class="q-head"><span class="num">Q1.2</span><span class="q-text">Hành động nào nên trả về <code>self</code>, hành động nào trả về page object khác?</span></div>
+<div class="tags"><span class="tag">Quiz</span><span class="tag">Tự kiểm tra</span><span class="tag">A6</span></div>
+<details><summary>Đáp án</summary><div class="ans"><p>Ở lại trang thì trả về <code>self</code> (<code>search</code>, <code>add_to_cart</code>, <code>login</code>); sang trang khác thì trả về page object của trang đó (<code>open_product</code> trả về ProductPage, <code>go_to_cart</code> trả về CartPage). Nhờ vậy viết được chuỗi và test đọc như kịch bản.</p></div></details></div>
+
+<div class="q"><div class="q-head"><span class="num">Q1.3</span><span class="q-text">Toolshop đổi <code>product-name</code> (hoặc đổi toàn bộ CSS class, giữ data-test): bộ test sửa mấy chỗ? Chứng minh bằng grep.</span></div>
+<div class="tags"><span class="tag">Quiz</span><span class="tag">Tự kiểm tra</span><span class="tag">A7</span></div>
+<details><summary>Đáp án</summary><div class="ans"><p>Đổi <code>product-name</code>: 2 dòng trong <code>pages/</code>, 0 dòng trong test (<code>grep -rn "product-name" pages/ tests/buoi1/test_b1_pom.py</code> ra 2 dòng; bản "mì ống" ban đầu có 9 dòng code). Đổi CSS class giữ data-test: 0 chỗ.</p></div></details></div>
+
+<div class="q"><div class="q-head"><span class="num">Q1.4</span><span class="q-text">Một ví dụ trên Toolshop cho thấy vì sao page object không nên chứa assertion.</span></div>
+<div class="tags"><span class="tag">Tự kiểm tra</span><span class="tag">A6</span></div>
+<details><summary>Đáp án</summary><div class="ans"><p>Nếu <code>add_to_cart()</code> tự kiểm thông báo "Product added to shopping cart." thì không viết được test kiểm trường hợp thêm vào giỏ báo lỗi, và trên BUGGY nó đỏ ở page object chứ không ở test, khó đọc. Page object chỉ làm thao tác; test quyết định thế nào là đúng.</p></div></details></div>
+
+<div class="q"><div class="q-head"><span class="num">Q1.5</span><span class="q-text">Vì sao <code>HomePage.open()</code> được phép chờ mà vẫn không vi phạm quy tắc "không assert trong page object"?</span></div>
+<div class="tags"><span class="tag">Tự kiểm tra</span><span class="tag">A6, A14</span></div>
+<details><summary>Đáp án</summary><div class="ans"><p>Chờ phản hồi danh sách đầu tiên là đồng bộ, không phán đúng sai: nó chỉ đợi trang sẵn sàng (tránh race condition danh sách trang chủ ghi đè kết quả tìm). Assertion là kiểm hệ thống làm đúng hay sai, việc đó thuộc về test.</p></div></details></div>
+
+<h3>Buổi 2 (11/11): API, chặn và giả lập mạng</h3>
+
+<div class="q"><div class="q-head"><span class="num">Q2.1</span><span class="q-text"><code>assert response.ok</code> và <code>assert response.status == 201</code> khác nhau thế nào?</span></div>
+<div class="tags"><span class="tag">Tự kiểm tra</span><span class="tag">A10</span></div>
+<details><summary>Đáp án</summary><div class="ans"><p><code>ok</code> đúng với mọi mã 2xx; <code>== 201</code> chỉ đúng với 201. Biết rõ mã (tạo mới là 201) thì kiểm mã cụ thể, chặt hơn, bắt được lỗi server trả sai mã.</p></div></details></div>
+
+<div class="q"><div class="q-head"><span class="num">Q2.2</span><span class="q-text">Vì sao test API của nhóm không nên kiểm <code>total == 50</code>?</span></div>
+<div class="tags"><span class="tag">Quiz</span><span class="tag">Tự kiểm tra</span><span class="tag">A11</span></div>
+<details><summary>Đáp án</summary><div class="ans"><p>PROD có 50 sản phẩm, BUGGY 26, và site dùng chung còn đổi theo ngày. Test đó đỏ trên BUGGY mà hệ thống không sai, không được tính lỗi. Kiểm cấu trúc và hành vi, không kiểm con số.</p></div></details></div>
+
+<div class="q"><div class="q-head"><span class="num">Q2.3</span><span class="q-text">Chạy <code>pytest -n 4</code>, fixture <code>test_user</code> chạy mấy lần? Vì sao email phải ngẫu nhiên?</span></div>
+<div class="tags"><span class="tag">Tự kiểm tra</span><span class="tag">A4, A14</span></div>
+<details><summary>Đáp án</summary><div class="ans"><p>4 lần, mỗi worker là một phiên pytest riêng. Email cố định thì worker thứ hai nhận 409 "A customer with this email address already exists."</p></div></details></div>
+
+<div class="q"><div class="q-head"><span class="num">Q2.4</span><span class="q-text">Vì sao route phải đăng ký trước khi mở trang?</span></div>
+<div class="tags"><span class="tag">Quiz</span><span class="tag">Tự kiểm tra</span></div>
+<details><summary>Đáp án</summary><div class="ans"><p>Route chỉ chặn request gửi đi sau khi nó có mặt. Mở trang rồi thì request tải trang đã đi. Test chặn ảnh nên ghi lại URL bị chặn và kiểm danh sách không rỗng, để chứng minh route chạy thật.</p></div></details></div>
+
+<div class="q"><div class="q-head"><span class="num">Q2.5</span><span class="q-text">Glob <code>**/products?*</code> có bắt được request tải danh sách sản phẩm trên PROD không?</span></div>
+<div class="tags"><span class="tag">Tự kiểm tra</span></div>
+<details><summary>Đáp án</summary><div class="ans"><p>Không. PROD tải bằng <code>QUERY /products</code>, điều kiện nằm trong thân request, URL không có dấu <code>?</code>. Repo dùng regex <code>/products(\?.*)?$</code> bắt được cả PROD lẫn BUGGY (<code>GET /products?...</code>), và nhờ <code>$</code> không bắt nhầm <code>/products/search</code>.</p></div></details></div>
+
+<div class="q"><div class="q-head"><span class="num">Q2.6</span><span class="q-text"><code>storage_state</code> tiết kiệm được gì, và có rủi ro gì?</span></div>
+<div class="tags"><span class="tag">Tự kiểm tra</span><span class="tag">A8</span></div>
+<details><summary>Đáp án</summary><div class="ans"><p>Tiết kiệm một lần đăng nhập cho mỗi test. Rủi ro: token hết hạn giữa phiên; file chứa token không được commit.</p></div></details></div>
+
+<div class="q"><div class="q-head"><span class="num">Q2.7</span><span class="q-text">Kể hai tình huống nên kiểm thử qua API thay vì qua giao diện.</span></div>
+<div class="tags"><span class="tag">Tự kiểm tra</span><span class="tag">A10</span></div>
+<details><summary>Đáp án</summary><div class="ans"><p>Kiểm logic, mã lỗi, phân quyền (401 khi không token, 422 khi form rỗng); chuẩn bị dữ liệu nhanh cho test giao diện (tạo tài khoản, giỏ hàng, lấy token).</p></div></details></div>
+
+<div class="q"><div class="q-head"><span class="num">Q2.8</span><span class="q-text">Test GitHub đỏ vì "rate limit exceeded": lỗi của ai? Vì sao không kiểm số sao cố định?</span></div>
+<div class="tags"><span class="tag">Quiz</span><span class="tag">Tự kiểm tra</span></div>
+<details><summary>Đáp án</summary><div class="ans"><p>Không phải lỗi test: giới hạn của hệ thống bên ngoài (60 lượt mỗi giờ cho cả IP khi không có token); sửa bằng token cá nhân. Số sao đổi mỗi ngày, kiểm con số thì test đỏ dù GitHub không sai: kiểm kiểu và dấu.</p></div></details></div>
+
+<h3>Buổi 3 (18/11): BDD và GitHub Actions</h3>
+
+<div class="q"><div class="q-head"><span class="num">Q3.1</span><span class="q-text"><code>Scenario Outline</code> khác <code>Scenario</code> ở đâu? <code>search.feature</code> sinh ra mấy test?</span></div>
+<div class="tags"><span class="tag">Tự kiểm tra</span><span class="tag">A9</span></div>
+<details><summary>Đáp án</summary><div class="ans"><p>Scenario Outline chạy một kịch bản nhiều lần, mỗi dòng <code>Examples</code> một lần, <code>&lt;keyword&gt;</code> được thay bằng giá trị trong bảng. <code>search.feature</code> sinh 4 test: 3 dòng Examples cộng 1 Scenario thường.</p></div></details></div>
+
+<div class="q"><div class="q-head"><span class="num">Q3.2</span><span class="q-text"><code>target_fixture</code> dùng để làm gì?</span></div>
+<div class="tags"><span class="tag">Quiz</span><span class="tag">Tự kiểm tra</span><span class="tag">A9</span></div>
+<details><summary>Đáp án</summary><div class="ans"><p>Biến giá trị một bước trả về thành fixture cho các bước sau. Ví dụ bước mở sản phẩm trả về ProductPage tên <code>product_page</code>; bước thêm vào giỏ nhận <code>product_page</code> và trả về đơn giá <code>unit_price</code> cho bước so giá. Quên thì báo <code>fixture 'product_page' not found</code>.</p></div></details></div>
+
+<div class="q"><div class="q-head"><span class="num">Q3.3</span><span class="q-text">Vì sao step definition không nên chứa locator mới?</span></div>
+<div class="tags"><span class="tag">Tự kiểm tra</span><span class="tag">A6, A7</span></div>
+<details><summary>Đáp án</summary><div class="ans"><p>Locator chỉ nằm một chỗ trong <code>pages/</code>; giao diện đổi thì sửa page object, không sửa từng step. Step chỉ diễn đạt nghiệp vụ và gọi page object.</p></div></details></div>
+
+<div class="q"><div class="q-head"><span class="num">Q3.4</span><span class="q-text">Vì sao <code>fail-fast: false</code> và tên artifact riêng cho từng trình duyệt?</span></div>
+<div class="tags"><span class="tag">Quiz</span><span class="tag">Tự kiểm tra</span><span class="tag">A12</span></div>
+<details><summary>Đáp án</summary><div class="ans"><p>Một trình duyệt đỏ không huỷ hai trình duyệt kia, giữ đủ thông tin để so. 3 job cùng tên artifact thì bước upload báo trùng.</p></div></details></div>
+
+<div class="q"><div class="q-head"><span class="num">Q3.5</span><span class="q-text">Bỏ <code>if: always()</code> ở bước upload thì chuyện gì xảy ra khi có test đỏ?</span></div>
+<div class="tags"><span class="tag">Tự kiểm tra</span><span class="tag">A12</span></div>
+<details><summary>Đáp án</summary><div class="ans"><p>Bước upload bị bỏ qua khi bước test đỏ, mất báo cáo và trace đúng lúc cần nhất.</p></div></details></div>
+
+<div class="q"><div class="q-head"><span class="num">Q3.6</span><span class="q-text">Vì sao CI không test thẳng vào practicesoftwaretesting.com?</span></div>
+<div class="tags"><span class="tag">Quiz</span><span class="tag">Tự kiểm tra</span></div>
+<details><summary>Đáp án</summary><div class="ans"><p>Cloudflare chặn trình duyệt chạy trên máy của GitHub (thử ngày 02/11: 41/59 test Chromium đỏ vì trang kiểm tra bot). Ngoài ra dữ liệu dùng chung làm kết quả không lặp lại được. Mỗi job CI tự dựng Toolshop bằng Docker, dữ liệu sạch mỗi lần.</p></div></details></div>
+
+<div class="q"><div class="q-head"><span class="num">Q3.7</span><span class="q-text">Một test chỉ đỏ trên WebKit: em mở những gì, theo thứ tự nào?</span></div>
+<div class="tags"><span class="tag">Tự kiểm tra</span><span class="tag">A13</span></div>
+<details><summary>Đáp án</summary><div class="ans"><p>Job <code>test (webkit)</code>, bước Run tests đọc lỗi; tải artifact <code>report-webkit</code>, mở <code>report.html</code>; mở trace của test đỏ; so với cùng test trên Chromium; tái hiện ở máy với <code>--browser webkit --headed</code>.</p></div></details></div>
+
+<h3>Buổi 4 (25/11): Flaky, gỡ lỗi, BUGGY, AI</h3>
+
+<div class="q"><div class="q-head"><span class="num">Q4.1</span><span class="q-text"><code>inner_text()</code> và <code>expect(...).to_have_text()</code> khác nhau ở đâu?</span></div>
+<div class="tags"><span class="tag">Quiz</span><span class="tag">Tự kiểm tra</span><span class="tag">A2, A5</span></div>
+<details><summary>Đáp án</summary><div class="ans"><p>Cái đầu đọc ngay một lần; cái sau thử lại đến khi đúng hoặc hết thời gian chờ (15 giây trong repo).</p></div></details></div>
+
+<div class="q"><div class="q-head"><span class="num">Q4.2</span><span class="q-text">Kể 3 điều Playwright chờ trước khi bấm một nút.</span></div>
+<div class="tags"><span class="tag">Tự kiểm tra</span><span class="tag">A2</span></div>
+<details><summary>Đáp án</summary><div class="ans"><p>Có trong trang, hiển thị, đứng yên, không bị che, được bật (chọn 3).</p></div></details></div>
+
+<div class="q"><div class="q-head"><span class="num">Q4.3</span><span class="q-text">Chạy song song làm tăng test chập chờn qua những cơ chế nào?</span></div>
+<div class="tags"><span class="tag">Tự kiểm tra</span><span class="tag">A14</span></div>
+<details><summary>Đáp án</summary><div class="ans"><p>Máy bận lộ race condition (danh sách trang chủ ghi đè kết quả tìm); test phụ thuộc thứ tự bị tách worker (bệnh nhân 3); dữ liệu cố định trùng nhau (bệnh nhân 4); nhiều luồng cùng sửa dữ liệu dùng chung.</p></div></details></div>
+
+<div class="q"><div class="q-head"><span class="num">Q4.4</span><span class="q-text">Chạy lại test đỏ có chữa được flaky không? Nó che giấu điều gì?</span></div>
+<div class="tags"><span class="tag">Quiz</span><span class="tag">Tự kiểm tra</span><span class="tag">A15</span></div>
+<details><summary>Đáp án</summary><div class="ans"><p>Không. Che giấu race condition thật, test phụ thuộc thứ tự, dữ liệu dùng chung bị sửa.</p></div></details></div>
+
+<div class="q"><div class="q-head"><span class="num">Q4.5</span><span class="q-text">Một lỗi làm 4 test đỏ thì tính mấy lỗi?</span></div>
+<div class="tags"><span class="tag">Quiz</span><span class="tag">A11</span></div>
+<details><summary>Đáp án</summary><div class="ans"><p>1 lỗi (đề mục 3.13).</p></div></details></div>
+
+<div class="q"><div class="q-head"><span class="num">Q4.6</span><span class="q-text">Test đỏ trên BUGGY vì trang đăng nhập trắng: lỗi thật hay khác môi trường? Kiểm chứng thế nào?</span></div>
+<div class="tags"><span class="tag">Tự kiểm tra</span><span class="tag">A11</span></div>
+<details><summary>Đáp án</summary><div class="ans"><p>Chưa biết. Kiểm <code>ROUTE_PREFIX=/#</code> đã đặt chưa: thiếu thì BUGGY không có trang <code>/auth/login</code>, đó là khác môi trường (thử ngày 24/11: chỉ đúng test đăng nhập đỏ, <code>TimeoutError</code> ở nút đăng nhập). Mở trace xem URL; mở bằng tay <code>/#/auth/login</code> trên BUGGY.</p></div></details></div>
+
+<div class="q"><div class="q-head"><span class="num">Q4.7</span><span class="q-text">Một test đang xanh trên BUGGY. Làm sao biết assertion có thể siết chặt hơn, và siết theo hướng nào?</span></div>
+<div class="tags"><span class="tag">Tự kiểm tra</span><span class="tag">A11</span></div>
+<details><summary>Đáp án</summary><div class="ans"><p>Hỏi: nếu hệ thống trả sai, test có đỏ không? Hướng siết: kiểm nội dung thay vì "hiện ra"; kiểm từng dòng thay vì tổng; hỏi API (<code>total</code>, <code>per_page</code>) để suy ra giao diện phải có gì thay vì đếm con số cố định.</p></div></details></div>
+
+<div class="q"><div class="q-head"><span class="num">Q4.8</span><span class="q-text">CI xanh nhưng người dùng vẫn báo lỗi: rà soát từ đâu?</span></div>
+<div class="tags"><span class="tag">Tự kiểm tra</span><span class="tag">A16</span></div>
+<details><summary>Đáp án</summary><div class="ans"><p>Có test chạm chức năng đó không, assertion có đủ chặt không, dữ liệu và môi trường test có giống người dùng không, trình duyệt của người dùng có trong ma trận không, có test bị skip hay rerun che đi không.</p></div></details></div>
+
+<footer>Soạn ngày 25/11/2026 từ đề đồ án (mục 7), slide quiz và phần "Tự kiểm tra" trong 4 bài đọc. Câu A1 thuộc Ch.1 - 4; các câu còn lại có trong 4 buổi Ch.5 - 8 (nhãn ở mỗi câu ghi buổi và mục bài đọc để ôn).</footer>
+</main>
+<script>
+(function () {
+  var all = function () { return Array.prototype.slice.call(document.querySelectorAll("details")); };
+  document.getElementById("open-all").addEventListener("click", function () { all().forEach(function (d) { d.open = true; }); });
+  document.getElementById("close-all").addEventListener("click", function () { all().forEach(function (d) { d.open = false; }); });
+  document.getElementById("theme").addEventListener("click", function () {
+    var root = document.documentElement;
+    var dark = root.getAttribute("data-theme") ? root.getAttribute("data-theme") === "dark"
+      : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    root.setAttribute("data-theme", dark ? "light" : "dark");
+  });
+  var nums = Array.prototype.slice.call(document.querySelectorAll(".num")).map(function (n) { return n.textContent; });
+  var aCount = nums.filter(function (t) { return t.charAt(0) === "A"; }).length;
+  var qCount = nums.filter(function (t) { return t.charAt(0) === "Q"; }).length;
+  document.getElementById("count").textContent = aCount + " câu trong đề, " + qCount + " câu cuối buổi";
+})();
+</script>
+</body>
+</html>
