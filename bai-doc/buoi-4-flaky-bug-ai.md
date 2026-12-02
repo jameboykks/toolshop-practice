@@ -280,7 +280,7 @@ Không có các công cụ trên thì dùng chatbot bất kỳ: dán đoạn HTM
 
 - AI không biết nghiệp vụ và dữ liệu test của nhóm. Nó viết test "xanh" mà không chứng minh gì.
 - Không dán mật khẩu, token, khoá thật vào AI.
-- Code AI viết mà em đứng tên, em vẫn phải giải thích được từng dòng khi vấn đáp.
+- Code AI viết phải được soát như code của người: chạy cả trên PROD lẫn BUGGY trước khi tin.
 
 Cách làm cho đồ án: commit bản AI sinh ra nguyên vẹn, soát, sửa, commit lần hai. Trong README ghi bảng: AI viết gì, sai ở đâu, em sửa thế nào và vì sao.
 

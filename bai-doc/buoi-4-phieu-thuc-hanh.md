@@ -222,4 +222,4 @@ Hướng dẫn từng bước: `docs/sprint-3.md` trong repo lớp.
 2. `docs/BUG_REPORT.md`: ít nhất 3 lỗi thật, mục tiêu 5 lỗi (1,5 điểm).
 3. Mục "Sử dụng AI" trong README: bảng AI viết gì, sai ở đâu, em sửa gì.
 4. README hoàn chỉnh theo đề mục 4.
-5. Mỗi thành viên chọn 2 đoạn code của mình, tập giải thích từng dòng trong 2 phút.
+5. Mỗi thành viên ôn câu hỏi vấn đáp (đề mục 7).

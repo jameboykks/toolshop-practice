@@ -119,11 +119,11 @@ git commit -m "Take the session 1 reference solution"
 | 1 | `pages tests/buoi1/test_b1_pom.py` |
 | 2 | `tests/buoi2` |
 | 3 | `tests/buoi3 .github/workflows/ci.yml` |
-| 4 | `clinic/test_clinic_fixed.py` |
+| 4 | `pages/home_page.py clinic tests/buoi4` |
 
 Muốn so bài của em với bài giải trước khi lấy: `git diff HEAD lop/bai-giai -- pages`.
 
-Bài về nhà Sprint 1 (hạn đầu buổi 11/11): làm theo [docs/sprint-1.md](docs/sprint-1.md).
+Hướng dẫn đồ án: [docs/sprint-1.md](docs/sprint-1.md), [docs/sprint-2.md](docs/sprint-2.md), [docs/sprint-2b.md](docs/sprint-2b.md), [docs/sprint-3.md](docs/sprint-3.md), và bản gộp làm từng bước đến điểm tối đa [docs/do-an-tung-buoc.md](docs/do-an-tung-buoc.md).
 
 ## 7. Bài đọc
 

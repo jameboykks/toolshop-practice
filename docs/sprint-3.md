@@ -8,7 +8,7 @@ Cần nộp:
 2. **`docs/BUG_REPORT.md`**: ít nhất 3 lỗi thật, mục tiêu 5 lỗi trở lên (đề: 1 - 2 lỗi được 0,5; 3 - 4 lỗi được 1,0; từ 5 lỗi được 1,5).
 3. **Mục AI trong README**: bảng "AI viết gì, sai ở đâu, em sửa gì".
 4. **README hoàn chỉnh** theo đề mục 4.
-5. **Mỗi thành viên** tập giải thích code mình đứng tên.
+5. **Mỗi thành viên** ôn câu hỏi vấn đáp (đề mục 7).
 
 Làm trên nhánh mới, qua Pull Request như các sprint trước.
 
@@ -118,8 +118,6 @@ Làm như bài B4.6:
 | test_contact_without_subject_shows_error | Copilot + Playwright MCP | ... | Chỉ kiểm "hiện ra", không kiểm chữ | to_have_text("Subject is required") | abc1234 |
 ```
 
-Đề mục 6: khi vấn đáp vẫn phải giải thích được từng dòng, kể cả phần AI viết.
-
 ## Bước 5. README hoàn chỉnh (đề mục 4)
 
 README của repo nhóm cần có:
@@ -133,11 +131,10 @@ README của repo nhóm cần có:
 
 ## Bước 6. Chuẩn bị vấn đáp
 
-Đề mục 5: mỗi người 1,0 điểm giải thích code mình đứng tên (giảng viên chọn ngẫu nhiên một đoạn trong commit của em) và 1,0 điểm trả lời câu hỏi ở đề mục 7.
+Vấn đáp là câu hỏi về thiết kế và khái niệm (đề mục 7), không đọc code.
 
-- Mỗi người chọn 2 đoạn code mình viết, tập giải thích từng dòng trong 2 phút.
 - Đọc lại "Tự kiểm tra" ở cuối 4 bài đọc: các câu đó bám sát câu hỏi vấn đáp.
-- Chọn 1 lỗi trong `BUG_REPORT.md`, tập trả lời: assertion nào bắt được, vì sao assertion lỏng hơn sẽ bỏ sót.
+- Chọn 1 lỗi trong `BUG_REPORT.md`, tập trả lời: vì sao kiểm kỹ thì bắt được lỗi, kiểm lỏng thì bỏ sót.
 
 ## Kiểm tra trước khi nộp
 
