@@ -816,3 +816,86 @@ Mỗi nhóm 10 phút trình bày + 10 phút hỏi đáp. Vấn đáp là câu h�
 | Badge CI "no status" | Tên file workflow khác `ci.yml`, hoặc sai tên repo trong link badge | Sửa link badge |
 
 Kẹt ở bước nào: chụp màn hình lỗi (cả lệnh đã gõ) gửi lên nhóm lớp.
+
+## 15. Làm bằng AI
+
+Đề mục 6 cho phép dùng AI, miễn ghi rõ trong README. Cách hiệu quả: cho AI làm **theo đúng file hướng dẫn này, từng bước một**, mỗi bước tự chạy lệnh kiểm. Ra lệnh "làm hết đồ án" một lần thì AI sẽ bỏ sót và bịa.
+
+### 15.1 Cần cài gì
+
+| Thứ | Bắt buộc? | Ghi chú |
+|---|---|---|
+| VS Code | Có | Đã có từ buổi 1 |
+| Trợ lý AI có **chế độ Agent** (tự sửa file, tự chạy lệnh) | Có | Một trong ba: GitHub Copilot (gói Free có giới hạn lượt mỗi tháng; đăng ký GitHub Education được gói Pro miễn phí, duyệt có thể mất vài ngày), Claude Code (cần tài khoản trả phí), Cursor (gói miễn phí giới hạn) |
+| Node.js bản LTS (https://nodejs.org) | Nên có | Cho Playwright MCP: AI mở trang thật rồi mới chọn locator, thay vì đoán. `python tools/doctor.py` có dòng `Node.js [OK]` là được |
+
+Bật Playwright MCP (bài đọc buổi 4 mục 5.1):
+
+**Copilot:** tạo `.vscode/mcp.json` trong repo nhóm (file này đã có trong `.gitignore`), rồi mở Copilot Chat, chọn chế độ **Agent**:
+
+```json
+{ "servers": { "playwright": { "command": "npx", "args": ["@playwright/mcp@latest"] } } }
+```
+
+**Claude Code:** `claude mcp add playwright npx @playwright/mcp@latest`
+
+### 15.2 Cho AI thấy đủ tài liệu
+
+Trong VS Code mở repo nhóm, rồi **File → Add Folder to Workspace** → chọn repo thực hành (bài giải buổi 1 - 4 nằm ở đó, sau bước 1.1).
+
+Tải file hướng dẫn này vào repo nhóm, và không commit nó:
+
+```bash
+curl -o huong-dan.md https://raw.githubusercontent.com/jameboykks/toolshop-practice/main/docs/do-an-tung-buoc.md
+echo "huong-dan.md" >> .gitignore
+```
+
+Windows PowerShell: `curl.exe -o huong-dan.md https://raw.githubusercontent.com/jameboykks/toolshop-practice/main/docs/do-an-tung-buoc.md` rồi `Add-Content .gitignore "huong-dan.md"`.
+
+### 15.3 Prompt
+
+**Prompt 1: giao luật, gửi một lần ở đầu phiên chat.**
+
+```text
+Bạn là kỹ sư kiểm thử, làm đồ án Playwright Python + Pytest cho Toolshop.
+Repo nhóm là thư mục đang mở; repo thực hành (chứa bài giải buổi 1-4) là thư mục thứ hai trong workspace.
+Làm theo đúng file huong-dan.md, TỪNG BƯỚC MỘT. Sau mỗi bước: chạy các lệnh kiểm ghi trong bước đó, báo kết quả thật, rồi DỪNG chờ tôi nói "tiếp".
+
+Luật bắt buộc (vi phạm là bị trừ điểm):
+- Không viết URL trong code; URL chỉ lấy từ biến môi trường BASE_URL, API_URL (file .env).
+- Không time.sleep(), không wait_for_timeout(). Chờ bằng expect() hoặc expect_response().
+- Locator chỉ nằm trong pages/, ưu tiên get_by_test_id > get_by_role > get_by_label > CSS, không XPath. Không assert trong pages/.
+- Test API dùng APIRequestContext (fixture api), không dùng thư viện requests.
+- Không dùng tài khoản customer@, customer2@, admin@practicesoftwaretesting.com. Test cần đăng nhập dùng fixture test_user. Test đăng nhập sai dùng email không tồn tại.
+- Không viết test gửi form Contact thành công (tạo tin nhắn rác trên site dùng chung).
+- Tên test: test_<chức_năng>_<kịch_bản>_<kết_quả_mong_đợi>; mỗi test có docstring 3 ý: Goal, Precondition, Expected.
+- Không assert số lượng hay id cố định (PROD 50 sản phẩm, BUGGY 26).
+- Không commit .env, .venv/, test-results/, __pycache__/, report*.html.
+- Không bịa locator, endpoint, kết quả chạy. Không chắc thì mở trang thật bằng Playwright MCP hoặc hỏi tôi.
+Bắt đầu từ bước 1.2 (bước 1.1 tôi đã làm).
+```
+
+**Prompt 2: các bước tiếp theo.** Gõ `tiếp`, hoặc chỉ định: `Làm bước 3.2 trong huong-dan.md.`
+
+**Prompt 3: bước 10 (BUGGY).** Bước AI dễ bịa nhất, gửi riêng:
+
+```text
+Chạy nguyên bộ test trên BUGGY đúng lệnh ở mục 10.1 (không sửa test). Đọc report-buggy.html và output thật.
+Lập bảng: mỗi test đỏ, xếp vào 1 trong 4 cột ở mục 10.2, kèm dòng lỗi thật (AssertionError / Actual value).
+Gộp các test đỏ cùng một lỗi. Chỉ những lỗi có bằng chứng trong output mới được đưa vào docs/BUG_REPORT.md,
+theo đúng mẫu ở mục 10.4, chép ảnh test-failed-1.png thành docs/screenshots/BUG-00X.png. Không tự viết "Actual" nếu output không có.
+```
+
+**Prompt 4: tự soát trước khi nộp.**
+
+```text
+Chạy toàn bộ lệnh ở bước 12 của huong-dan.md, báo lệnh nào in ra gì. Liệt kê test nào thiếu docstring 3 ý hoặc sai quy tắc đặt tên. Chưa sửa, chỉ báo.
+```
+
+### 15.4 Việc AI không làm thay được
+
+- **Trên GitHub:** bảo vệ `main`, chọn 3 status check, Approve Pull Request. Đề cần **bạn khác trong nhóm** duyệt và **mỗi thành viên có commit**: chia mỗi bạn chạy AI cho phần mình (bảng PR ở bước 8), tự commit, tự mở PR.
+- **Ảnh** CI xanh và Trace Viewer cho README.
+- **Mục "Sử dụng AI" trong README** (đề mục 6): làm bằng AI thì ghi rõ phần nào. Muốn có bảng "AI sai ở đâu, nhóm sửa gì" thì commit bản AI sinh ra nguyên vẹn trước, sửa sau (bước 11).
+- **Kiểm lại kết quả:** đọc output thật của `pytest`, đừng tin câu "đã xanh hết" của AI. Mở `report-buggy.html` xem tận mắt các lỗi trước khi ghi vào báo cáo.
+- **Vấn đáp:** không đọc code, nhưng hỏi khái niệm và lý do chọn cấu hình (bước 13). Nhóm tự ôn.
