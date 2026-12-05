@@ -2,7 +2,7 @@
 
 Làm theo cặp: một bạn gõ, một bạn đọc phiếu và soát. Xong mỗi bài thì đổi vai. Đây là buổi "đi làm thật": chẩn đoán test hỏng, đọc bằng chứng, săn lỗi, viết báo cáo lỗi.
 
-Mục tiêu cuối buổi: phòng khám xanh 3 lần liền khi chạy song song; 7 test trong `tests/buoi4/test_b4_loose.py` xanh trên PROD và đỏ trên BUGGY.
+Mục tiêu cuối buổi: phòng khám xanh 3 lần liền khi chạy song song; 7 test trong `tests/buoi4/test_b4_loose.py` xanh trên PROD; trên BUGGY 6 test đỏ vì 6 lỗi thật, test f vẫn xanh (BUGGY không có lỗi ở chức năng đó).
 
 Lý thuyết của từng bài nằm trong bài đọc `bai-doc/buoi-4-flaky-bug-ai.md`, số mục ghi ở đầu mỗi bài.
 
@@ -145,11 +145,13 @@ Chữ mong đợi copy đúng từ PROD (dấu chấm cuối, hoa thường): ch
 
 <details><summary>Gợi ý cho test f</summary>
 
-Không đếm "phải có 50 sản phẩm" (BUGGY chỉ 26). Hỏi API: thêm tham số `api` vào hàm, `meta = api.get("/products", params={"page": 1}).json()`. Nếu `meta["total"] > meta["per_page"]`, giao diện phải có nút trang sau. Thêm locator vào `HomePage`: `self.pagination_next = page.get_by_test_id("pagination-next")`, rồi `expect(home.pagination_next).to_be_visible()`.
+Không đếm "phải có 50 sản phẩm" (BUGGY chỉ 26). Hỏi API: thêm tham số `api` vào hàm, `meta = api.get("/products", params={"page": 1}).json()`. Nếu `meta["total"] > meta["per_page"]`, bấm nút trang sau phải ra sản phẩm khác.
+
+Test f là **bẫy**: siết đúng thì test này **vẫn xanh trên BUGGY**. BUGGY vẫn có phân trang, chỉ có nút "Next" không mang `data-test="pagination-next"`. Dùng `get_by_test_id("pagination-next")` thì đỏ trên BUGGY, nhưng đó là khác môi trường, không phải lỗi. Locator trong `HomePage` phải tìm được nút ở cả hai nơi: `page.get_by_test_id("pagination-next").or_(page.locator(".pagination-next a"))`.
 
 </details>
 
-**Đạt khi:** terminal PROD `pytest tests/buoi4/test_b4_loose.py -v` ra `7 passed`; terminal BUGGY ra `7 failed`.
+**Đạt khi:** terminal PROD `pytest tests/buoi4/test_b4_loose.py -v` ra `7 passed`; terminal BUGGY ra `6 failed, 1 passed` (test f xanh).
 
 **Phân loại khi test đỏ trên BUGGY** (chỉ cột 1 được tính điểm đồ án):
 
@@ -206,7 +208,7 @@ Yêu cầu gửi AI:
 ```bash
 for i in 1 2 3; do pytest clinic -q -n 2; done           # 6 passed cả 3 lần
 pytest tests/buoi4 -v                                     # terminal PROD: xanh hết
-pytest tests/buoi4/test_b4_loose.py -v                    # terminal BUGGY: 7 failed
+pytest tests/buoi4/test_b4_loose.py -v                    # terminal BUGGY: 6 failed, f passed
 grep -rnE "^\s*time\.sleep\(|\.wait_for_timeout\(" clinic tests pages   # không in gì
 ```
 

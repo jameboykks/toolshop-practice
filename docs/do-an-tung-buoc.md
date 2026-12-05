@@ -2,7 +2,7 @@
 
 Hướng dẫn này đi theo đúng **đề v4** (file "Yêu cầu đồ án cuối kỳ" cô Nga gửi), từng mục một. Mỗi bước ghi: đề yêu cầu gì, làm gì, gõ lệnh gì, và thấy gì là đạt.
 
-Các bước này đã được làm trọn trên một repo nhóm mẫu ngày 01/12/2026: cả bộ 37 test xanh trên PROD, CI xanh cả 3 trình duyệt; chạy nguyên bộ trên BUGGY bắt được 10 lỗi thật (đủ 1,5 điểm tiêu chí 9 khi có từ 5 lỗi).
+Các bước này đã được làm trọn trên một repo nhóm mẫu ngày 01/12/2026: cả bộ 37 test xanh trên PROD, CI xanh cả 3 trình duyệt; chạy nguyên bộ trên BUGGY bắt được 9 lỗi thật (đủ 1,5 điểm tiêu chí 9 khi có từ 5 lỗi).
 
 Làm trong **repo nhóm** (`toolshop-automation-<tên nhóm>`). Code bài giải các buổi lấy từ **repo thực hành** (`toolshop-practice` của em) rồi chép sang.
 
@@ -102,15 +102,19 @@ Bước 3 cần bộ lọc, thanh trượt, phân trang và link mở tab mới.
         # Filters and slider (spec 3.2)
         self.filter_completed = page.get_by_test_id("filter_completed")
         self.price_slider_max = page.get_by_role("slider").nth(1)
-        self.pagination_next = page.get_by_test_id("pagination-next")
+        # Next page. PROD: <button data-test="pagination-next">. BUGGY: <li class="pagination-next"><a>
+        # without data-test. Test id first, CSS as fallback, so the same page object works on both.
+        self.pagination_next = page.get_by_test_id("pagination-next").or_(page.locator(".pagination-next a"))
         # Footer link that opens a new tab (spec 3.2). By role, not test id: the Toolshop used in CI
         # (Docker 2.5) has "GitHub repo" without data-test, the public site has "GitHub Source code...".
         self.footer_github = page.get_by_role("link", name=re.compile(r"^GitHub"))
 ```
 
+Nút trang sau: trên BUGGY nút này **không có** `data-test="pagination-next"` (phân trang vẫn chạy bình thường). Chỉ dùng `get_by_test_id` thì test đỏ trên BUGGY mà không phải lỗi, nên dùng `.or_(...)` để có phương án dự phòng.
+
 Link GitHub ở chân trang tìm theo **role**, không theo `data-test`: Toolshop chạy trong CI (Docker) là bản cũ, link này không có `data-test`. Dùng `get_by_test_id("footer-learn-github")` thì xanh trên máy nhưng đỏ cả 3 trình duyệt trên CI. Đúng thứ tự ưu tiên của đề: không có test id thì dùng role.
 
-**(b)** Ngay trên hàm `def prices(self)`, thêm 3 hàm:
+**(b)** Ngay trên hàm `def prices(self)`, thêm 4 hàm:
 
 ```python
     def filter_by_category(self, category: str):
@@ -129,6 +133,12 @@ Link GitHub ở chân trang tìm theo **role**, không theo `data-test`: Toolsho
             with self.page.expect_response(lambda r: PRODUCT_LIST.search(r.url) is not None) as last:
                 self.page.keyboard.press("PageDown")
         return [p["name"] for p in last.value.json()["data"]]
+
+    def go_to_next_page(self):
+        """Click the next-page control and wait for the new product list."""
+        with self.page.expect_response(lambda r: PRODUCT_LIST.search(r.url) is not None):
+            self.pagination_next.click()
+        return self
 
     def open_github_in_new_tab(self):
         """Click the GitHub link in the footer and return the new tab (a Playwright Page)."""
@@ -154,7 +164,7 @@ Cột "Lấy từ" là bài giải trong repo thực hành (sau bước 1.1). Ch
 | `tests/ui/test_search.py` | `test_search_keyword_shows_only_matching_products` | Danh sách, tìm kiếm | B1.1 `test_b1_1_...` |
 | | `test_search_unknown_keyword_shows_no_results_message` | Danh sách, tìm kiếm | B1.2 |
 | | `test_sort_by_price_orders_products` | Danh sách, tìm kiếm | B1.7 |
-| | `test_catalogue_larger_than_one_page_shows_next_page_button` | Danh sách, tìm kiếm | B4.4 `test_b4_f_home_lists_products` |
+| | `test_catalogue_next_page_shows_other_products` | Danh sách, tìm kiếm | B4.4 `test_b4_f_home_lists_products` (bản mới trên `bai-giai`) |
 | `tests/ui/test_filter.py` | `test_filter_category_hammer_shows_only_hammers` | Bộ lọc | **Mới, mục 3.2** |
 | | `test_price_slider_max_20_shows_only_products_up_to_20` | Bộ lọc (**thanh trượt**) | **Mới, mục 3.2** |
 | `tests/ui/test_product.py` | `test_product_add_quantity_three_updates_cart_badge` | Chi tiết sản phẩm | B1.3 |
@@ -652,7 +662,7 @@ $env:ROUTE_PREFIX="/#"
 pytest -n 4 --tracing retain-on-failure --screenshot only-on-failure --html=report-buggy.html --self-contained-html
 ```
 
-Repo mẫu ra `15 failed, 21 passed, 1 error`. Bộ của nhóm khác một chút thì số khác một chút.
+Repo mẫu ra `14 failed, 22 passed, 1 error` (9 lỗi thật). Bộ của nhóm khác một chút thì số khác một chút.
 
 Ảnh và trace của mỗi test đỏ nằm trong `test-results/<tên test>/` (`test-failed-1.png`, `trace.zip`). Lần chạy pytest sau sẽ **xoá** thư mục này: chép bằng chứng ra trước khi chạy lại.
 
@@ -664,19 +674,20 @@ Mở `report-buggy.html`, đọc từng test đỏ, xếp vào một trong 4 c�
 |---|---|---|---|
 | Xanh trên PROD, đỏ trên BUGGY, hệ thống làm sai so với nghiệp vụ | Số lượng, id, tên khác | Đường dẫn `/#/`, API `/carts` không có, token ở sessionStorage | `Page.goto: Timeout`, 502, assertion viết sai |
 
-Ba trường hợp gặp trên repo mẫu, **không** tính là lỗi:
+Các trường hợp gặp trên repo mẫu, **không** tính là lỗi:
 
 | Test đỏ | Cột | Vì sao |
 |---|---|---|
 | `test_cart_add_product_quantity_two_is_stored` (ERROR, 404) | Khác môi trường | BUGGY không có API `/carts` (đề mục 2) |
 | `test_account_logged_in_user_sees_own_name` | Khác môi trường | BUGGY lưu token ở sessionStorage, `storage_state` không lưu sessionStorage (đề mục 2) |
 | Một test bất kỳ đỏ với `Page.goto: Timeout 30000ms exceeded` | Site chậm | Chạy lại thì xanh |
+| Test phân trang đỏ vì `get_by_test_id("pagination-next")`: `element(s) not found` | Khác môi trường | BUGGY **vẫn có** phân trang, bấm sang trang 2 được; chỉ nút "Next" không có `data-test`. Sửa locator như bước 2.2 |
 
 Nhiều test đỏ vì **cùng một** lỗi chỉ tính 1. Ví dụ: test giỏ hàng và 2 kịch bản BDD cùng đỏ vì tiền dòng sai, tính 1 lỗi.
 
-### 10.3 Bảy lỗi đã thấy ở bài B4.4
+### 10.3 Sáu lỗi đã thấy ở bài B4.4
 
-Bảy test đã siết ở buổi 4 đã có trong bộ của nhóm (bước 3, 5):
+Sáu test đã siết ở buổi 4 bắt được lỗi thật, đã có trong bộ của nhóm (bước 3, 5). Test thứ bảy (phân trang) xanh trên BUGGY vì chức năng đó không có lỗi:
 
 | Test trong repo nhóm | Assertion bắt lỗi | Trên BUGGY thấy gì |
 |---|---|---|
@@ -685,10 +696,9 @@ Bảy test đã siết ở buổi 4 đã có trong bộ của nhóm (bước 3, 
 | `test_search_unknown_keyword_shows_no_results_message` | `to_have_text("There are no products found.")` | Không có câu thông báo |
 | `test_login_empty_form_shows_required_errors` | `to_have_text("Email is required")` | Báo lỗi khác |
 | `test_header_labels_are_spelled_correctly` | `to_have_text("Contact")` | Chữ sai chính tả |
-| `test_catalogue_larger_than_one_page_shows_next_page_button` | `pagination_next` hiện | Không có phân trang |
 | `test_search_api_returns_only_matching_names[wrench]` | Mọi tên chứa "wrench" | Có sản phẩm không phải cờ lê |
 
-Cột cuối cố ý viết ngắn: chữ thật, số thật nhóm tự đọc trong báo cáo và ảnh, ghi vào `BUG_REPORT.md`. Ngoài 7 lỗi này, các test mới ở bước 3 và test API `does_not_expose_password` cũng đỏ trên BUGGY: đọc lỗi, tự quyết định lỗi thật hay khác môi trường.
+Cột cuối cố ý viết ngắn: chữ thật, số thật nhóm tự đọc trong báo cáo và ảnh, ghi vào `BUG_REPORT.md`. Ngoài 6 lỗi này, các test mới ở bước 3 và test API `does_not_expose_password` cũng đỏ trên BUGGY: đọc lỗi, tự quyết định lỗi thật hay khác môi trường.
 
 Mục tiêu: **ghi từ 6 - 7 lỗi**, không dừng ở đúng 5. Người chấm có thể không công nhận một lỗi; dư 1 - 2 lỗi thì vẫn giữ 1,5 điểm.
 

@@ -231,6 +231,8 @@ Câu hỏi để siết từng assertion:
 
 Siết xong, mỗi test phải: **vẫn xanh trên PROD**, **đỏ trên BUGGY**, và **thông báo lỗi nói rõ sai ở đâu**.
 
+Ngoại lệ: chức năng không có lỗi thì test siết đúng vẫn xanh trên BUGGY. Ví dụ phân trang: BUGGY vẫn bấm sang trang sau được, chỉ có nút "Next" không mang `data-test`. Test đỏ vì không tìm thấy `data-test` là khác môi trường, không phải lỗi.
+
 ### 4.5 Báo cáo lỗi
 
 Mỗi lỗi trong `docs/BUG_REPORT.md` có đủ:
@@ -302,7 +304,7 @@ Cuối buổi:
 ```bash
 for i in 1 2 3; do pytest clinic -q -n 2; done    # 6 passed cả 3 lần
 pytest tests/buoi4 -v                              # terminal PROD: xanh
-pytest tests/buoi4 -v                              # terminal BUGGY: 7 test siết đều đỏ
+pytest tests/buoi4 -v                              # terminal BUGGY: 6 test siết đỏ, test f xanh
 grep -rnE "^\s*time\.sleep\(|\.wait_for_timeout\(" clinic tests pages   # không in gì
 ```
 
