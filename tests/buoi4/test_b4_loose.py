@@ -1,8 +1,9 @@
 """Buoi 4 - B4.4 reference solution: the 7 assertions after tightening.
 
 Before (main branch): every test was green on PROD *and* on BUGGY, so the suite missed real defects.
-After: green on PROD, red on BUGGY, one real defect per test (toast text, cart line price,
-empty-search message, login field errors, header label, pagination, search API).
+After: green on PROD; red on BUGGY for 6 of them, one real defect each (toast text, cart line price,
+empty-search message, login field errors, header label, search API). Test f stays green on BUGGY:
+BUGGY's pagination works (only its data-test differs), so there is no defect to catch there.
 
 Run on BUGGY:
   BASE_URL=https://with-bugs.practicesoftwaretesting.com API_URL=https://api-with-bugs.practicesoftwaretesting.com ROUTE_PREFIX=/# pytest tests/buoi4 -v
@@ -66,12 +67,17 @@ def test_b4_e_header_has_contact_and_search(page):
 @pytest.mark.regression
 @pytest.mark.ui
 def test_b4_f_home_lists_products(page, api):
-    """Goal: catalogue is browsable. Precondition: none. Expected: products are listed."""
+    """Goal: the whole catalogue is browsable. Precondition: the API reports more than one page.
+    Expected: the next-page control opens a page with other products.
+    Trap on purpose: this test stays GREEN on BUGGY. BUGGY's pagination works; its button only lacks
+    data-test, which the page object handles. Red on BUGGY counts only when the system is wrong."""
     meta = api.get("/products", params={"page": 1}).json()
     assert meta["total"] > meta["per_page"], "precondition: catalogue fits on one page"
     home = HomePage(page).open()
     expect(home.product_names.first).to_be_visible()
-    expect(home.pagination_next).to_be_visible()
+    first_page = home.product_names.all_inner_texts()
+    home.go_to_next_page()
+    expect(home.product_names.first).not_to_have_text(first_page[0])
 
 
 @pytest.mark.regression
